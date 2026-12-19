@@ -125,7 +125,6 @@ def generate(model, tk, prompt, max_new=120, temperature=0.85, top_p=0.9,
             break
         out_ids.append(nxt)
         byte_buf = byte_buf + tk._tbytes.get(nxt, b"")
-        byte_buf = byte_buf + tk._tbytes.get(nxt, b"")
         logits = model.step(torch.tensor([[nxt]]), st)[0, 0]
     return byte_buf.decode("utf-8", errors="replace")
 
@@ -142,10 +141,46 @@ def main():
     ap.add_argument("--min_p", type=float, default=0.05)
     ap.add_argument("--allow_control", action="store_true",
                     help="允许生成控制/思维 token（v3.5+ 才用）")
+    # 超长思考引擎（外围推理时算力，零训练/零改权重）：难题自动深想+多采样投票+符号验证
+    ap.add_argument("--think", action="store_true",
+                    help="开启超长思考：难度路由+自洽投票+Wait复查+符号验证（不训练、不改权重）")
+    ap.add_argument("--think-detail", action="store_true", help="打印思考轨迹与投票细节")
+    # 推理端固定问答兜底（外围，不碰训练主链）：命中身份问法直接回固定身份句；
+    # 生日祝福须显式给日期才启用，平时不乱祝。
+    ap.add_argument("--birthday", default=None,
+                    help="用户生日 YYYY-MM-DD；给定后仅在当天前后 1 天祝生日快乐")
     args = ap.parse_args()
+
+    from safe_reply import safe_reply
+    fixed = safe_reply(args.prompt, birthday=args.birthday)
+    if fixed is not None:
+        print(fixed)
+        return
 
     tk = ByteBPETokenizer.load()
     model = load(args.ckpt)
+
+    if args.think:
+        # 超长思考路由：不碰训练/权重，纯推理时算力。简单题照常，难题深想。
+        import reason_engine as re_mod
+        level, budget = re_mod.route(args.prompt)
+        if level > 0:
+            gen = lambda m, t, p, max_new, temperature, seed: generate(
+                m, t, p, max_new=max_new, temperature=temperature,
+                top_p=args.top_p, no_control=not args.allow_control,
+                repetition_penalty=args.repetition_penalty,
+                no_repeat_ngram=args.no_repeat_ngram, min_p=args.min_p)
+            res = re_mod.answer(args.prompt, level, budget, gen, model, tk,
+                                max_new=args.max_new)
+            if args.think_detail:
+                import json as _json
+                print("[思考] 难度=%d 模式=%s 置信度=%s 投票=%s" %
+                      (res.get("level", -1), res.get("mode", "?"),
+                       res.get("confidence"), res.get("votes")))
+                for i, tr in enumerate(res.get("traces", [])):
+                    print("  --- 轨迹%d ---\n%s" % (i + 1, tr))
+            print(res["answer"] if res["answer"] else "(未得到有效答案)")
+            return
     txt = generate(model, tk, args.prompt, args.max_new, args.temperature,
                    args.top_p, no_control=not args.allow_control,
                    repetition_penalty=args.repetition_penalty,
