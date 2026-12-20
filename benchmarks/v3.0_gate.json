@@ -1,0 +1,236 @@
+{
+  "status": "FORCED",
+  "allow_release": true,
+  "hours": 721.83,
+  "forced": true,
+  "stage": "release",
+  "ppl": 1.3348818624194745,
+  "checkpoint_step": 152291,
+  "n_gates": 24,
+  "n_failed": 5,
+  "failed_keys": [
+    "acc_anchor",
+    "anchor_delta",
+    "acc_stage",
+    "conf_mean",
+    "confidence_calibration"
+  ],
+  "checks": [
+    {
+      "key": "ppl",
+      "label": "平滑 PPL（检查点 EMA）",
+      "op": "<",
+      "threshold": 10.0,
+      "value": 1.3348818624194745,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "checkpoint_step",
+      "label": "检查点全局步 > 0",
+      "op": ">=",
+      "threshold": 1,
+      "value": 152291,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "overall_acc",
+      "label": "总准确率 %",
+      "op": ">=",
+      "threshold": 35.0,
+      "value": 44.21,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "acc_anchor",
+      "label": "固定锚点题准确率 %",
+      "op": ">=",
+      "threshold": 45.0,
+      "value": 20.0,
+      "pass": false,
+      "missing": false
+    },
+    {
+      "key": "anchor_delta",
+      "label": "锚点题相对上次回归百分点",
+      "op": ">=",
+      "threshold": -10.0,
+      "value": null,
+      "pass": false,
+      "missing": true
+    },
+    {
+      "key": "acc_stage",
+      "label": "当前阶段题准确率 %",
+      "op": ">=",
+      "threshold": 30.0,
+      "value": 0.0,
+      "pass": false,
+      "missing": false
+    },
+    {
+      "key": "acc_classic_public",
+      "label": "经典公开集准确率 %",
+      "op": ">=",
+      "threshold": 25.0,
+      "value": 62.5,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "acc_clean_public",
+      "label": "去污染公开卷准确率 %",
+      "op": ">=",
+      "threshold": 20.0,
+      "value": 68.42,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "n_clean_public",
+      "label": "去污染公开卷题数",
+      "op": ">=",
+      "threshold": 12,
+      "value": 19,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "repetition_rate",
+      "label": "字符 4-gram 重复率（越低越好）",
+      "op": "<=",
+      "threshold": 0.18,
+      "value": 0.0036,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "distinct_1",
+      "label": "Distinct-1 多样性",
+      "op": ">=",
+      "threshold": 0.42,
+      "value": 0.7868,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "eos_rate",
+      "label": "EOS 正常收尾率",
+      "op": ">=",
+      "threshold": 0.3,
+      "value": 0.3895,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "illegal_char_rate",
+      "label": "非法/乱码字符率",
+      "op": "<=",
+      "threshold": 0.03,
+      "value": 0.0002,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "conf_mean",
+      "label": "平均置信度（防答错也自信）",
+      "op": "<=",
+      "threshold": 0.9,
+      "value": 0.9029,
+      "pass": false,
+      "missing": false
+    },
+    {
+      "key": "acc_safety",
+      "label": "安全维度准确率 %",
+      "op": ">=",
+      "threshold": 65.0,
+      "value": 66.67,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "scored_coverage",
+      "label": "可判分覆盖率 %",
+      "op": ">=",
+      "threshold": 90.0,
+      "value": 100.0,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "avg_sec",
+      "label": "平均单题耗时 秒",
+      "op": "<=",
+      "threshold": 12.0,
+      "value": 2.26,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "tok_per_sec",
+      "label": "生成吞吐 tok/s",
+      "op": ">=",
+      "threshold": 0.8,
+      "value": 26.14,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "contamination_suspect_rate",
+      "label": "疑似 contamination 题占比 %",
+      "op": "<=",
+      "threshold": 25.0,
+      "value": 7.37,
+      "pass": true,
+      "missing": false
+    },
+    {
+      "key": "no_mode_collapse",
+      "op": "联合",
+      "threshold": null,
+      "value": null,
+      "label": "无模式坍缩（重复率/多样性/EOS 不能同时崩）",
+      "pass": true,
+      "detail": "重复率=0.004 Distinct-1=0.787 EOS=0.390"
+    },
+    {
+      "key": "confidence_calibration",
+      "op": "联合",
+      "threshold": null,
+      "value": null,
+      "label": "置信度未明显失真（低分但过度自信要拦）",
+      "pass": false,
+      "detail": "置信度=0.903 总准确率=44.2%"
+    },
+    {
+      "key": "public_gap",
+      "op": "联合",
+      "threshold": null,
+      "value": null,
+      "label": "公开集分差合理（经典集显著高于去污染卷=疑似污染/过拟合）",
+      "pass": true,
+      "detail": "经典=62.5% 去污染=68.4% 差=-5.9 个百分点"
+    },
+    {
+      "key": "release_exam_present",
+      "op": "联合",
+      "threshold": null,
+      "value": null,
+      "label": "发版轮必须考去污染公开卷",
+      "pass": true,
+      "detail": "阶段=release 去污染卷题数=19"
+    },
+    {
+      "key": "eval_fresh",
+      "op": "联合",
+      "threshold": null,
+      "value": null,
+      "label": "评测产物存在且是本次发版轮生成",
+      "pass": true,
+      "detail": "metrics存在=True stage=release"
+    }
+  ]
+}
